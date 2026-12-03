@@ -56,8 +56,9 @@ class PageRessource
 			<tr class='ligne_paire'><td>Terrain par chasse</td><td><input value='0' size='21' id='o_chasseTDCRep'/></td><td><input id='o_chasseTDCRepAuto' type='checkbox' checked='checked' name='optionAuto'/><label for='o_chasseTDCRepAuto'>Auto</label></td></tr>
 			<tr><td>Difficulté</td><td><select id='o_chasseDiff' title='Ratio (Attaque de votre Armée) / (Difficulté de chasse) : détermine les pertes et taux de réplique de votre chasse...'><option value='1' class='black'>${RATIO_CHASSE[0].toFixed(1)} → Rep10% : ${(REPLIQUE_CHASSE[0] >= 0.20 ? (100 * REPLIQUE_CHASSE[0]).toFixed(2) + "%" : "< 20%")}</option><option value='2' class='black'>${RATIO_CHASSE[1].toFixed(1)} → Rep10% : ${(REPLIQUE_CHASSE[1] >= 0.20 ? (100 * REPLIQUE_CHASSE[1]).toFixed(2) + "%" : "< 20%")}</option><option value='3' class='black'>${RATIO_CHASSE[2].toFixed(1)} → Rep10% : ${(REPLIQUE_CHASSE[2] >= 0.20 ? (100 * REPLIQUE_CHASSE[2]).toFixed(2) + "%" : "< 20%")}</option><option value='4' class='black'>${RATIO_CHASSE[3].toFixed(1)} → Rep10% : ${(REPLIQUE_CHASSE[3] >= 0.20 ? (100 * REPLIQUE_CHASSE[3]).toFixed(2) + "%" : "< 20%")}</option><option value='5' class='red'>${RATIO_CHASSE[4].toFixed(1)} → Rep10% : ${(REPLIQUE_CHASSE[4] >= 0.20 ? (100 * REPLIQUE_CHASSE[4]).toFixed(2) + "%" : "< 20%")}</option><option value='6' class='red'>${RATIO_CHASSE[5].toFixed(1)} → Rep10% : ${(REPLIQUE_CHASSE[5] >= 0.20 ? (100 * REPLIQUE_CHASSE[5]).toFixed(2) + "%" : "< 20%")}</option><option value='6.5' class='orange'>${RATIO_CHASSE[6].toFixed(1)} → Rep10% : ${(REPLIQUE_CHASSE[6] >= 0.20 ? (100 * REPLIQUE_CHASSE[6]).toFixed(2) + "%" : "< 20%")}</option><option value='7' class='orange'>${RATIO_CHASSE[7].toFixed(1)} → Rep10% : ${(REPLIQUE_CHASSE[7] >= 0.20 ? (100 * REPLIQUE_CHASSE[7]).toFixed(2) + "%" : "< 20%")}</option><option value='7.5' class='orange'>${RATIO_CHASSE[8].toFixed(1)} → Rep10% : ${(REPLIQUE_CHASSE[8] >= 0.20 ? (100 * REPLIQUE_CHASSE[8]).toFixed(2) + "%" : "< 20%")}</option><option value='8' class='green'>${RATIO_CHASSE[9].toFixed(1)} → Rep10% : ${(REPLIQUE_CHASSE[9] >= 0.20 ? (100 * REPLIQUE_CHASSE[9]).toFixed(2) + "%" : "< 20%")}</option><option value='8.5' class='green'>${RATIO_CHASSE[10].toFixed(1)} → Rep10% : ${(REPLIQUE_CHASSE[10] >= 0.20 ? (100 * REPLIQUE_CHASSE[10]).toFixed(2) + "%" : "< 20%")}</option><option value='9' class='green' selected>${RATIO_CHASSE[11].toFixed(1)} → Rep10% : ${(REPLIQUE_CHASSE[11] >= 0.20 ? (100 * REPLIQUE_CHASSE[11]).toFixed(2) + "%" : "< 20%")}</option><option value='10' class='green'>${RATIO_CHASSE[12].toFixed(1)} → Rep10% : ${(REPLIQUE_CHASSE[12] >= 0.20 ? (100 * REPLIQUE_CHASSE[12]).toFixed(2) + "%" : "< 20%")}</option></select></td><td></td></tr>
 			<tr class='ligne_paire'><td>Garder des JSN</td><td><input value='0' size='21' id='o_chasseJSN'/></td><td>max : ${numeral(this._armee.nbrJSN).format()}</td></tr>
-			<tr><td>Intervalle entre les chasses</td><td><select id='o_chasseInt' title='Intervalle entre les chasses'><option value='2' selected>2 secondes</option><option value='30'>30 secondes</option><option value='60'>1 minute</option><option value='120'>2 minutes</option></select></td><td></td></tr>
-			<tr class='ligne_paire'><td colspan='3'><em>Basé sur le lanceur de <a href='http://alliancead2.free.fr/HuntingSimulator.html' class='violet'>Calystene</a></em></td></tr>
+			<tr><td><label for='o_chasseXp'>Répartir l'XP sur toutes les chasses</label></td><td><input id='o_chasseXp' type='checkbox' title="Partage les unités pouvant monter en grade entre toutes les chasses au lieu de les concentrer dans les dernières" ${monProfil.parametre["repartitionXpChasse"].valeur ? "checked='checked'" : ""}/></td><td></td></tr>
+			<tr class='ligne_paire'><td>Intervalle entre les chasses</td><td><select id='o_chasseInt' title='Intervalle entre les chasses'><option value='2' selected>2 secondes</option><option value='30'>30 secondes</option><option value='60'>1 minute</option><option value='120'>2 minutes</option></select></td><td></td></tr>
+			<tr><td colspan='3'><em>Basé sur le lanceur de <a href='http://alliancead2.free.fr/HuntingSimulator.html' class='violet'>Calystene</a></em></td></tr>
 			</table>
             <br/><div id='o_simuChasse'><table id='o_simulationChasse' cellspacing=0 class='o_maxWidth'></table></div>
             <button class='o_button o_marginT15 f_success' type='button' id='o_chasseEnvoyer'>Envoyer</button>
@@ -126,6 +127,11 @@ class PageRessource
 			this._armee.setJSN(nombre);
 			this.preparerChasse();
 		});
+		$("#o_chasseXp").change((e) => {
+			monProfil.parametre["repartitionXpChasse"].valeur = e.currentTarget.checked;
+			monProfil.parametre["repartitionXpChasse"].sauvegarde();
+			this.preparerChasse();
+		});
 		// Lancement des chasses
 		$("#o_chasseEnvoyer").click((e) => {
             if(this._armee.getSommeUnite()){
@@ -153,7 +159,7 @@ class PageRessource
 		  fixHF = terrainChasse && !$("#o_chasseTDCRepAuto").is(':checked') ? terrainChasse : 0;
         // Si une chasse peut être calculer
         if(tdcDep){
-			let simu = this._armee.simulerChasse(tdcDep, nbChasse, terrainChasse, diffChasse, fixNB, fixHF, this._nbChasse);
+			let simu = this._armee.simulerChasse(tdcDep, nbChasse, terrainChasse, diffChasse, fixNB, fixHF, this._nbChasse, $("#o_chasseXp").is(':checked'));
 			this.majSimulation(simu.repartition);
             this.majRecapitulatif(simu.nbChasse, simu.terrainChasse, simu.ratio, simu.ratioRef, simu.iTabPerte);
 		}
