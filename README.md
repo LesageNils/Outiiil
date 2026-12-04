@@ -2,7 +2,7 @@
 
 <br/>
 
-**OUTIIIL RENOUVEAU 2.0.6 : COMPATIBLE AVEC LE NOUVEAU MOTEUR DE FOURMIZZZ (S4, S5), SUR CHROME ET FIREFOX**
+**OUTIIIL RENOUVEAU 2.0.7 : COMPATIBLE AVEC LE NOUVEAU MOTEUR DE FOURMIZZZ (S4, S5), SUR CHROME ET FIREFOX**
 
 Fourmizzz a changé de moteur. Cette version corrige l'extension pour qu'elle fonctionne de nouveau :
 
@@ -14,6 +14,7 @@ Fourmizzz a changé de moteur. Cette version corrige l'extension pour qu'elle fo
 - **Messagerie et chat** : l'analyse des rapports de chasse et de combat, la copie des rapports et le bouton « citer » du chat dépendaient d'un événement que les navigateurs ne déclenchent plus ; ils fonctionnent de nouveau.
 - **Rapports de combat** : les niveaux d'armes et de bouclier déduits du combat (ennemi et vous) sont affichés en une ligne sous chaque rapport.
 - **Joueur sans alliance** : l'historique TDC ne tente plus de créer de section sur un forum d'alliance inexistant.
+- **Lanceur de chasses** : une option « Répartir l'XP sur toutes les chasses » partage les unités pouvant monter en grade entre toutes les chasses, au prorata de leur difficulté, au lieu de les concentrer dans les dernières. Le choix est mémorisé.
 
 Les services de l'ancien site outiiil.fr (carte, graphiques d'historique, traceur, smileys du chat) ne sont plus en ligne : l'extension ne le contacte plus et ces fonctions sont inactives.
 

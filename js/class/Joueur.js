@@ -99,6 +99,7 @@ class Joueur
         this._parametre["couleurChat"] = new Parametre("couleurChat", "Couleur chat", "color", "#000000");
         this._parametre["couleurMessagerie"] = new Parametre("couleurMessagerie", "Couleur messagerie", "color", "#000000");
         this._parametre["affectationRessource"] = new Parametre("affectationRessource", "Affectation des ressources", "select", 0, ["Non", "Materiaux", "Nourriture"]);
+        this._parametre["repartitionXpChasse"] = new Parametre("repartitionXpChasse", "Répartir l'XP sur toutes les chasses", "checkbox", false);
         // parametres pour traceur
         this._parametre["cleTraceur"] = new Parametre("cleTraceur", "Cle pour le serveur", "input");
         this._parametre["etatTraceurJoueur"] = new Parametre("etatTraceurJoueur", "Traceur joueur actif ?", "checkbox", false);

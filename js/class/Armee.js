@@ -586,13 +586,17 @@ class Armee
 	* @param {Array} tabDiff
 	* @param {Float} refMaxLoss
 	* @param {Float} securityFactor
+	* @param {Boolean} bRepartirXp répartit les unités pouvant gagner de l'XP sur toutes les chasses, au prorata de la difficulté
 	* @return
 	*/
-	repartirUniteChasse(nbChasse, diff, tabDiff, refMaxLoss, securityFactor)
+	repartirUniteChasse(nbChasse, diff, tabDiff, refMaxLoss, securityFactor, bRepartirXp = false)
 	{
 		this._repartition = new Array();
 		// Available units.
 		let iTabAvailableUnits = this._unite.slice();
+		// When spreading Xp, complete with the units that can't gain Xp first, the
+		// Xp-able ones are only used beyond their share if attack is still missing.
+		let iTabOrdre = bRepartirXp ? ORDRE_UNITE_CHASSE.filter((u) => !ORDRE_XP_CHASSE.includes(u)).concat(ORDRE_XP_CHASSE) : ORDRE_UNITE_CHASSE;
 
 		for(let iHuntNum = nbChasse - 1 ; iHuntNum >= 0 ; iHuntNum--){
 			// Initialise unit array for this hunt.
@@ -621,24 +625,49 @@ class Armee
 			iTabAvailableUnits[0] -= this._repartition[iHuntNum][0];
 			// Decrease also required Att for this hunt
 			iHuntBaseAtt -= (this._repartition[iHuntNum][0] * ATT_UNITE[1]);
+			// Give this hunt its share of each Xp-able unit (initial stock *
+			// difficulty / total difficulty). The last hunt takes all the rest below.
+			if(bRepartirXp && iHuntNum){
+				for(let j = 0 ; j < ORDRE_XP_CHASSE.length ; j++){
+					let u = ORDRE_XP_CHASSE[j];
+					if(iTabAvailableUnits[u] > 0 && iHuntBaseAtt > 0){
+						let iNb = Math.min(Math.round(this._unite[u] * tabDiff[iHuntNum] / diff), Math.round(iHuntBaseAtt / ATT_UNITE[u + 1]), iTabAvailableUnits[u]);
+						this._repartition[iHuntNum][u] = iNb;
+						iTabAvailableUnits[u] -= iNb;
+						iHuntBaseAtt -= (iNb * ATT_UNITE[u + 1]);
+					}
+				}
+			}
 			// Dispatch other units.
 			for(let j = 0 ; j < 13 ; j++){
 				// Get unit index in dispatch order.
-				let u = ORDRE_UNITE_CHASSE[j];
-				if(iTabAvailableUnits[u] > 0 && iHuntBaseAtt > 0){
+				let u = iTabOrdre[j];
+				// When spreading Xp the last hunt takes all the rest, even if its
+				// required attack is reached.
+				if(iTabAvailableUnits[u] > 0 && (iHuntBaseAtt > 0 || (bRepartirXp && !iHuntNum))){
+					let iNb;
 					if(iTabAvailableUnits[u] * ATT_UNITE[u + 1] > iHuntBaseAtt)
-						this._repartition[iHuntNum][u] = Math.round(iHuntBaseAtt / ATT_UNITE[u + 1]);
+						iNb = Math.round(iHuntBaseAtt / ATT_UNITE[u + 1]);
 					else
-						this._repartition[iHuntNum][u] = iTabAvailableUnits[u];
+						iNb = iTabAvailableUnits[u];
 					// Deal with last hunt and check the round do not give
 					// more unit than available.
-					if(!iHuntNum || this._repartition[iHuntNum][u] > iTabAvailableUnits[u] || this._repartition[iHuntNum][u] < 0)
-						this._repartition[iHuntNum][u] = iTabAvailableUnits[u];
+					if(!iHuntNum || iNb > iTabAvailableUnits[u] || iNb < 0)
+						iNb = iTabAvailableUnits[u];
+					// Add to the Xp share already allocated, if any.
+					this._repartition[iHuntNum][u] += iNb;
 					// Decrease lasting units
-					iTabAvailableUnits[u] -= this._repartition[iHuntNum][u];
+					iTabAvailableUnits[u] -= iNb;
 					// Decrease also required Att for this hunt
-					iHuntBaseAtt -= (this._repartition[iHuntNum][u] * ATT_UNITE[u + 1]);
+					iHuntBaseAtt -= (iNb * ATT_UNITE[u + 1]);
 				}
+			}
+			// When spreading Xp, all the other units may be used up before the YD: use
+			// them to reach the required attack (last hunt already has all the rest).
+			if(bRepartirXp && iHuntNum && iHuntBaseAtt > 0){
+				let iNb = Math.min(Math.round(iHuntBaseAtt / ATT_UNITE[1]), iTabAvailableUnits[0]);
+				this._repartition[iHuntNum][0] += iNb;
+				iTabAvailableUnits[0] -= iNb;
 			}
 			// Si il maque de la force de frappe, malgré le placement des unités on utilise des JSN
 //			if(iHuntBaseAtt > 0){
@@ -661,9 +690,10 @@ class Armee
 	* @param {Integer} fixNB
 	* @param {Integer} fixHF
 	* @param {Integer} reste
+	* @param {Boolean} bRepartirXp
 	* @return
 	*/
-	simulerChasse(tdcDep, nbChasse, terrainChasse, diffChasse, fixNB, fixHF, reste)
+	simulerChasse(tdcDep, nbChasse, terrainChasse, diffChasse, fixNB, fixHF, reste, bRepartirXp = false)
 	{
 		let iTabChasse = this.calculChasse(tdcDep, diffChasse, fixNB, fixHF, reste), dDiff = this.calculDifficulte(tdcDep, iTabChasse["NB"], iTabChasse["HF"]), iTabPerte = this.calculPerte(RATIO_CHASSE.indexOf(parseFloat(diffChasse)), dDiff);
         if($("#o_chasseNbrAuto").is(':checked')){
@@ -675,7 +705,7 @@ class Armee
 			terrainChasse = iTabChasse["HF"];
 		}
 		let ratio = this.calculRatio(tdcDep, nbChasse, terrainChasse);
-		this.repartirUniteChasse(nbChasse, this.calculDifficulte(tdcDep, nbChasse, terrainChasse), this.calculDifficultes(tdcDep, nbChasse, terrainChasse), PERTE_MAX_CHASSE[RATIO_CHASSE.indexOf(this.calculRefRatio(ratio))], 1.0);
+		this.repartirUniteChasse(nbChasse, this.calculDifficulte(tdcDep, nbChasse, terrainChasse), this.calculDifficultes(tdcDep, nbChasse, terrainChasse), PERTE_MAX_CHASSE[RATIO_CHASSE.indexOf(this.calculRefRatio(ratio))], 1.0, bRepartirXp);
 		return {repartition : this._repartition, nbChasse : nbChasse, terrainChasse : terrainChasse, ratio : ratio, ratioRef : this.calculRefRatio(ratio).toFixed(1), iTabPerte : iTabPerte};
 	}
     /**
